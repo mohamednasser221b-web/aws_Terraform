@@ -54,6 +54,9 @@ locals {
         return {"status": "ok"}
     PYEOF
 
+    # Fix permissions so ec2-user can read (even though we run as root)
+    chmod -R 755 /opt/app
+
     cat > /etc/systemd/system/fastapi.service << 'SVCEOF'
     [Unit]
     Description=FastAPI app
@@ -62,9 +65,8 @@ locals {
     [Service]
     WorkingDirectory=/opt/app
     Environment="PYTHONPATH=/opt/app/deps"
-    ExecStart=/opt/app/deps/bin/uvicorn app:app --host 0.0.0.0 --port ${var.app_port}
+    ExecStart=/usr/bin/python3 -m uvicorn app:app --host 0.0.0.0 --port ${var.app_port}
     Restart=always
-    User=ec2-user
 
     [Install]
     WantedBy=multi-user.target
@@ -75,7 +77,6 @@ locals {
     systemctl start fastapi
   EOF
 }
-
 # ------------------------------------------------------------------
 # EC2 Instance — PRIVATE, no public IP
 # ------------------------------------------------------------------

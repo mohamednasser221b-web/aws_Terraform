@@ -3,6 +3,7 @@ resource "aws_lb" "nlb" {
   internal           = true
   load_balancer_type = "network"
   subnets            = local.private_subnet_ids
+  security_groups = [aws_security_group.nlb.id]
   # security_groups removed for maximum compatibility
 }
 

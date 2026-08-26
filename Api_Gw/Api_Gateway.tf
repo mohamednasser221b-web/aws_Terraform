@@ -16,7 +16,7 @@ resource "aws_apigatewayv2_integration" "ec2_proxy" {
   integration_method = "ANY"
 
   # NLB DNS + greedy path variable
-  integration_uri = "http://${aws_lb.nlb.dns_name}:${var.app_port}/{proxy}"
+  integration_uri = aws_lb_listener.fastapi_listener.arn
 
   # Enter the VPC through the VPC Link
   connection_type = "VPC_LINK"
